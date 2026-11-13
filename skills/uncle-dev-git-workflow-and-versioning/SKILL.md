@@ -201,6 +201,10 @@ POTENTIAL CONCERNS:
 
 This pattern catches wrong assumptions early and gives reviewers a clear map of the change. The "DIDN'T TOUCH" section is especially important — it shows you exercised scope discipline and didn't go on an unsolicited renovation.
 
+## Pull Request Descriptions
+
+When opening a pull request, or when follow-up commits change what an open one does, read `references/pr-description.md`. It covers inspecting the full branch diff, the title rule, choosing the body shape by change type, and what to leave out.
+
 ## Pre-Commit Hygiene
 
 Before every commit:

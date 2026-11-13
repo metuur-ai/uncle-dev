@@ -1,6 +1,6 @@
 ---
 name: uncle-dev-setup-local
-description: Wires uncle-dev fully into a target project for Claude Code, Codex, and/or OpenCode. Installs the plugin for each detected tool, scaffolds required directories, writes the project config file, verifies plugin-owned Claude hooks and reports Codex hook compatibility, and adds uncle-dev rules to CLAUDE.md or AGENTS.md. Use when setting up uncle-dev in a new or existing project, when hooks are not firing, or when the session does not load the Skill Discovery flowchart on start.
+description: Wires uncle-dev fully into a target project for Claude Code, Codex, and/or OpenCode. Installs the plugin for each detected tool, scaffolds required directories, writes the project config file, verifies plugin-owned Claude hooks and reports Codex hook compatibility, adds uncle-dev rules to CLAUDE.md or AGENTS.md, and audits Claude Code settings to propose a read-only permission allowlist. Use when setting up uncle-dev in a new or existing project, when hooks are not firing, when the session does not load the Skill Discovery flowchart on start, or when auditing `.claude/settings.json` permissions.
 ---
 
 ## Overview
@@ -17,7 +17,7 @@ Supported tools: Claude Code, Codex, OpenCode. All three can be configured in a 
 
 ## Fast Path — setup-project.sh
 
-MANDATORY: Steps 1, 3, 4, 5, and 6 MUST be carried out by running the setup script. "Manually" here means hand-writing `.agents/uncle-dev-setup.yaml` or choosing preference values on the user's behalf — never do either. It does **not** mean the agent may not execute the script. When the agent may run it, and how, is set out in the table below.
+MANDATORY: Steps 1, 3, 4, 5, and 6 MUST be carried out by running the setup script. Step 7 (settings audit) is not in the script; the agent runs it afterwards. "Manually" here means hand-writing `.agents/uncle-dev-setup.yaml` or choosing preference values on the user's behalf — never do either. It does **not** mean the agent may not execute the script. When the agent may run it, and how, is set out in the table below.
 
 The script ships inside the plugin cache after `install-claude.sh` runs. Locate it:
 
@@ -494,6 +494,7 @@ Claude Code
  [✓/✗/—] Plugin in installed_plugins.json
  [✓/✗/—] Plugin hook manifest  owns uncle-dev hooks (no duplicate project entries)
  [✓/✗/—] CLAUDE.md              contains <!-- uncle-dev --> block
+ [✓/✗/—] Settings audit         proposed (applied N entries / declined)
 
 Codex
  [✓/✗/—] Plugin bundle in plugins/uncle-dev/ (or ~/plugins/uncle-dev/)
@@ -513,6 +514,23 @@ Next steps:
 
 ---
 
+### Step 7 — Audit Claude Code settings (Claude Code only)
+
+Skip this step when Claude Code is not a detected tool. It also runs on its own via `/uncle-dev-setup permissions`.
+
+`setup-project.sh` only cleans `.claude/settings.json`; it grants no permissions, so a freshly set-up project still prompts for every `ls`, `git status`, and skill invocation. Read `references/settings-audit.md` and follow its six phases:
+
+1. Detect the stack (languages, package manager, build tools, monorepo layout).
+2. Detect frameworks and services from the dependency manifests.
+3. Read the existing `.claude/settings.json`, `.claude/settings.local.json`, and `.mcp.json`.
+4. Build the proposed `permissions.allow` list: read-only baseline, commands for detected tools only, uncle-dev skills, documentation domains.
+5. Suggest MCP servers for detected services (never a GitHub one; uncle-dev uses `gh`).
+6. Present the proposal, ask which groups to apply and to which file, merge after approval, validate the JSON.
+
+This step proposes; the user decides. Never write a permission the user has not approved, never replace existing entries, and never touch the `hooks` key. If the user declines, record "settings audit: declined" in the summary and move on.
+
+---
+
 ## Common Rationalizations
 
 | Rationalization                                          | Reality                                                                                                                                        |
@@ -523,6 +541,8 @@ Next steps:
 | "AGENTS.md is already there from the repo"               | The project AGENTS.md (if it exists) may be a generic placeholder — this step ensures the `/uncle-dev-setup` command entry is registered       |
 | "The hooks are optional — the skill still works"         | Without hooks, commits bypass quality checks, the session never loads the Skill Discovery flowchart, and spec coherence is never enforced      |
 | "I'll add the CLAUDE.md rules manually later"            | Without the rules block, the agent starts each session with no awareness of uncle-dev workflows and will skip the SDD gate                     |
+| "I'll just allow `Bash(*)` so the prompts stop"          | That removes the gate for every command, including destructive ones. The Step 7 audit allows only read-only commands for tools the project uses |
+| "The allowlist is obviously safe, I'll write it directly" | Permissions are the user's security boundary. Step 7 proposes; nothing is written to `.claude/settings.json` until the user approves it        |
 
 ## Red Flags
 
@@ -534,6 +554,9 @@ Next steps:
 - `tool.active` in config is empty (Step 1 detection failed, setup ran without a known target)
 - Codex cannot find uncle-dev skills (plugin not registered in marketplace.json)
 - `.devlocal/` is tracked in git (Step 6 gitignore step was skipped)
+- `permissions.allow` gained entries the user never saw, or lost entries it had before (Step 7 wrote without approval or replaced the list)
+- The allowlist contains a bare interpreter (`Bash(python:*)`, `Bash(bash:*)`), a project script, a state-changing command, or an absolute user path
+- The allowlist contains commands for a package manager the project does not use
 
 ## Verification
 
@@ -548,6 +571,8 @@ Claude Code:
 - [ ] `CLAUDE.md` contains `<!-- uncle-dev -->` and `<!-- /uncle-dev -->`
 - [ ] Restart Claude Code in the project — session prints the Skill Discovery flowchart
 - [ ] Run `git commit -m "x"` — `pre-commit-guard.sh` blocks it
+- [ ] Settings audit was presented; the user approved or declined it explicitly
+- [ ] If applied: `python3 -m json.tool .claude/settings.json` exits 0, every pre-existing `permissions` and `hooks` entry is still present, and no entry breaks the "Never propose" rules in `references/settings-audit.md`
 
 Codex:
 

@@ -300,6 +300,26 @@ git diff --cached | grep -i "password\|secret\|api_key\|token"
 - [ ] Dependencies audited for vulnerabilities
 - [ ] Error messages don't expose internals
 ```
+## Reporting Findings: Confidence Before Severity
+
+When reviewing code for vulnerabilities (rather than writing it), a pattern match is a lead, not a finding. Report on the diff or files you were given; research the whole codebase to decide what is real. Before reporting, trace where the input comes from, look for validation or sanitization elsewhere, and check what the framework and configuration already prevent.
+
+| Confidence | Criteria | Action |
+|---|---|---|
+| High | Vulnerable pattern, and you traced attacker-controlled input to it | Report with severity |
+| Medium | Vulnerable pattern, input source not confirmed | List under "Needs verification" with what to check |
+| Low | Theoretical, best practice, defense in depth | Do not report as a finding |
+
+Do not flag:
+
+- Values the operator controls: environment variables, settings and config files, hardcoded constants. A request to `settings.API_URL` is not SSRF; a request to a URL taken from the query string is.
+- Patterns the framework already neutralizes: auto-escaped template output, ORM queries and parameterized statements. Flag the escape hatches instead: `dangerouslySetInnerHTML`, `v-html`, `|safe`, raw SQL built by string interpolation.
+- Test files, dead code, and comments, unless the review is about them.
+
+End every review by listing the files you read in full and the areas you could not verify. A review with zero findings is a valid result; do not invent issues to fill the report.
+
+If the repository has a `SECURITY_MODEL.md`, read `references/security-model.md` before assigning severity: the file states exposure, trust boundaries, and which finding classes are reportable. Read the same reference when the user asks to write one.
+
 ## See Also
 
 For detailed security checklists and pre-commit verification steps, see `./security-checklist.md`.

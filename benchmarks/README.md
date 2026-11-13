@@ -84,3 +84,22 @@ config well-formedness, pinned model + promptfoo version present, the three task
 categories, the grader catching the planted bug (buggy fixture fails, good fixture
 passes), and the report formatter producing the stable table from the checked-in
 sample JSON.
+
+## Trigger-collision eval (`triggers/`)
+
+A separate eval from the two arms above. It checks that the right skill
+description fires when several compete for the same request.
+
+- `triggers/cases.json` — groups of competing skills or agents, each with user
+  requests and the name that should fire (`none` when no candidate should).
+- `triggers/build.py` — reads the candidates' descriptions from their
+  frontmatter and emits a promptfoo config, so the eval tests the text that ships.
+
+```bash
+python3 triggers/build.py --check                       # offline validation, no API call
+python3 triggers/build.py > results/triggers.json       # build the config
+npx promptfoo eval -c results/triggers.json             # live run, needs ANTHROPIC_API_KEY
+```
+
+A failing case means a description is too broad or too narrow. Edit the
+description in the skill's frontmatter, not the case, unless the case is wrong.

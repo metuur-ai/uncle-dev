@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+Practices adopted from getsentry/skills (Apache-2.0), rewritten to uncle-dev's format. No new skills; each lands as a reference file or a section of an existing skill.
+
+- **`scripts/scan-skill.py`** — static security scan for a skill directory: instruction overrides, hidden characters, load-time commands, frontmatter hooks, agent-config writes, secrets, escaping symlinks, risky script commands. Wired into the validation loop of `uncle-dev-custom-skill-authoring` and into the `lint-skills` workflow, where it gates on critical findings. Reviewed false positives live in `scripts/scan-skill.baseline`.
+- **Confidence before severity** — `uncle-dev-security-and-hardening` gains a "Reporting Findings" section (trace attacker-controlled input before reporting, a do-not-flag list, list what was not verified). `uncle-dev-ag-security-auditor` and the Security axis of `uncle-dev-code-review-and-quality` point to it.
+- **Review coverage** — the review checklist in `uncle-dev-code-review-and-quality` now records files read in full and areas not verified before the verdict.
+- **`references/pr-description.md`** (under `uncle-dev-git-workflow-and-versioning`) — reviewer-facing PR titles and bodies sized to the change.
+- **`references/pr-iteration-loop.md`** (under `uncle-dev-ci-cd-and-automation`) — drive a pull request to green with `gh`: sort feedback, read CI state, fix, verify, push, with explicit exit conditions.
+- **`references/workflow-security-review.md`** (under `uncle-dev-ci-cd-and-automation`) — eight checks for GitHub Actions workflows, run whenever a workflow is created or changed.
+- **`references/security-model.md`** (under `uncle-dev-security-and-hardening`) — read and write a per-repo `SECURITY_MODEL.md` (exposure, trust boundaries, invariants, reportable finding classes).
+- **Settings audit** — `uncle-dev-setup-local` gains Step 7 (Claude Code only), backed by `references/settings-audit.md`: detect the stack, frameworks, and services, then propose a read-only `permissions.allow` list (baseline commands, detected tools only, uncle-dev skills, documentation domains) and MCP suggestions. Nothing is written without approval. `/uncle-dev-setup permissions` runs the audit on its own.
+- **Reader Test** — `uncle-dev-design-architecture-docs` tests an HLD/LLD on a context-free reader; `uncle-dev-spec-driven-development` runs it before the hard gate.
+- **`benchmarks/triggers/`** — trigger-collision eval for skill descriptions that compete for the same requests (duck vs uncle-senior, simplification vs over-engineering audit, idea-refine vs grill vs spec).
+- **`docs/originals/skill-anatomy.md`** — routing-table convention for skills with three or more references, and an optional `SPEC.md` for skills that ship scripts or hooks.
+- **`skills/AGENTS.md`** — context node for the skills tree.
+
 ## [2.0.0] - 2026-09-13
 
 ### Changed

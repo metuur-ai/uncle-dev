@@ -63,7 +63,7 @@ graphify query "concepts similar to <new-abstraction-name>"
 
 ### 4. Security
 
-For detailed security guidance, see `security-and-hardening`. Does the change introduce vulnerabilities?
+For detailed security guidance, see `security-and-hardening`; apply its "Reporting Findings: Confidence Before Severity" rules before reporting any security finding. Does the change introduce vulnerabilities?
 
 - Is user input validated and sanitized?
 - Are secrets kept out of code, logs, and version control?
@@ -119,6 +119,8 @@ First line: Short, imperative, standalone. "Delete the FizzBuzz RPC" not "Deleti
 Body: What is changing and why. Include context, decisions, and reasoning not visible in the code itself. Link to bug numbers, benchmark results, or design docs where relevant. Acknowledge approach shortcomings when they exist.
 
 Anti-patterns: "Fix bug," "Fix build," "Add patch," "Moving code from A to B," "Phase 1," "Add convenience functions."
+
+For pull request titles and bodies, see `references/pr-description.md` in `git-workflow-and-versioning`.
 
 ## Review Process
 
@@ -451,6 +453,10 @@ Rule: Prefer standard library and existing utilities over new dependencies. Ever
 - [ ] Build succeeds
 - [ ] Manual verification done (if applicable)
 
+### Coverage (fill in before the verdict)
+- Files read in full: [list every changed file]
+- Not verified: [areas you could not check, and why — or "none"]
+
 ### Verdict
 - [ ] **Approve** — Ready to merge
 - [ ] **Request changes** — Issues must be addressed
@@ -479,6 +485,7 @@ Rule: Prefer standard library and existing utilities over new dependencies. Ever
 - Large PRs that are "too big to review properly" (split them)
 - No regression tests with bug fix PRs
 - Review comments without severity labels — makes it unclear what's required vs optional
+- A verdict with no list of files read and areas not verified — the reader cannot tell a clean review from a partial one
 - Accepting "I'll fix it later" — it never happens
 
 ## `@spec` Coherence in Review

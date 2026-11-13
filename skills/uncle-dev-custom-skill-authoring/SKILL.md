@@ -48,9 +48,17 @@ edit SKILL.md → bash scripts/uncle-dev-config.sh --validate
             → bash scripts/uncle-dev-load-skill.sh <base-skill>
             → confirm SKILL:/COMPANION: line matches expectation
             → if not, fix the registration or the file path and rerun
+            → python3 scripts/scan-skill.py .agents/skills/<new-name>
+            → read every finding in context; fix or justify each one
 ```
 
 The slash command prints these steps after scaffolding. Do not declare "done" until the loader prints the expected lines.
+
+### Security scan (every skill you did not write yourself)
+
+A registered skill is loaded as instructions, so a copied or downloaded one can carry text or scripts that act against you. `scripts/scan-skill.py` flags instruction overrides, hidden characters, load-time commands (`` !`cmd` ``), frontmatter hooks, writes to agent config, hardcoded secrets, symlinks that leave the skill directory, and risky commands in bundled scripts. It exits 1 on any critical finding.
+
+The scan gives leads, not verdicts. For each hit, read the surrounding lines and decide whether the skill performs the pattern or only describes it: a security companion that lists injection phrases is documenting them. Then read the whole skill once for what a pattern match cannot see: instructions that go beyond the stated purpose, that gather data the task does not need, or that add the skill to an allowlist. Do not register a skill with an unexplained critical or high finding.
 
 ## Registration Format (reference)
 
@@ -106,6 +114,7 @@ Multiple companions on the same base are allowed; the loader emits one `COMPANIO
 - You hand-edited `.agents/uncle-dev-setup.yaml` and didn't run `--validate`. Schema drift is silent until a downstream command fails to read the key.
 - You registered the same base under both `skills.overrides` AND `skills.companions`. That's legal (override + companion compose), but it's also the most common source of "why is the agent reading the wrong skill" — verify the loader output matches your intent.
 - You're invoking a skill outside the 14 wired commands and expecting your customization to load. It won't in v1. Either invoke through a wired command or read your file manually.
+- You registered a skill copied from outside the team without running `scripts/scan-skill.py`, or with a critical or high finding nobody read in context.
 
 ## Verification
 
@@ -116,5 +125,6 @@ After authoring a customization, confirm each item before considering it shipped
 - [ ] For companions: only `## Companion Additions` plus any of the four allowed optional sections. Frontmatter has `companion_to: <base-skill>`. `grep -E "^## (Overview|When to Use|Process|Common Rationalizations|Red Flags|Verification)" .agents/skills/<new-name>/SKILL.md` returns nothing.
 - [ ] `bash scripts/uncle-dev-config.sh --validate` → exit 0.
 - [ ] `bash scripts/uncle-dev-load-skill.sh <base-skill>` prints the expected `SKILL:` and/or `COMPANION:` line(s), no `WARN:` on stderr.
+- [ ] `python3 scripts/scan-skill.py .agents/skills/<new-name>` exits 0, and every high or medium finding was read in context.
 - [ ] Running the relevant wired command (e.g., `/uncle-dev-test`) in a session prints the same `SKILL:` / `COMPANION:` lines and the agent reads your file.
 - [ ] If team-shared: the YAML registration is in version control; your `.agents/skills/<new-name>/` directory is in version control.

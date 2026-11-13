@@ -8,6 +8,7 @@ Install, setup, config, and lint tooling for the uncle-dev plugin. Bash + small 
 - `uncle-dev-config.sh` — reads config values from `.agents/uncle-dev-setup.yaml` (scalar, `--list`, `--validate`).
 - `uncle-dev-load-skill.sh` — resolves and prints a skill body for a host.
 - `lint-skills.sh` — nori-lint over SKILL.md files.
+- `scan-skill.py` — static security scan of a skill directory (stdlib Python). `scan-skill.baseline` lists reviewed findings for the bundled skills.
 - `lib/manifest.sh` — canonical skill/agent/command/rule inventories (single source of truth).
 
 ## Contracts & Invariants

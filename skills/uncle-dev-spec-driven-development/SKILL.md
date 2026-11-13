@@ -147,6 +147,8 @@ Invoke `/uncle-dev-pre-mortem` — pass the HLD goals + success criteria, LLD ar
 
 Present the Top 5 Risks and mitigations from the pre-mortem output alongside the three spec documents at Step 5. The user may revise specs in response before confirming YES.
 
+Also run the Reader Test from `uncle-dev-design-architecture-docs` on the HLD and LLD, and fix the gaps it finds before Step 5.
+
 ### Step 5 — HARD GATE
 
 Present all three documents and the pre-mortem Top 5 Risks. Ask exactly this — nothing more:
@@ -183,6 +185,7 @@ Do NOT open openspec-workflow.md or run any openspec command.
 - [ ] `docs/lld/<slug>.md` written with architecture, constraints, key decisions, out of scope
 - [ ] `docs/ears/<slug>.md` written with EARS table per unit of work
 - [ ] `/uncle-dev-pre-mortem` run against HLD + LLD + EARS; Top 5 Risks presented at Step 5
+- [ ] HLD and LLD passed the Reader Test (`uncle-dev-design-architecture-docs`) before Step 5
 - [ ] User has explicitly confirmed specs and risk profile before anything downstream was touched
 - [ ] After YES, `/uncle-dev-plan` was invoked in the same turn (do not leave the user at a "run X next" pointer)
 <!-- UNCLE_DEV:BRANCH:lid-ears:END -->

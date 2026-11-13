@@ -25,6 +25,7 @@ TESTS=(
   "${SCRIPT_DIR}/setup-noninteractive.test.sh"
   "${SCRIPT_DIR}/bump-version.test.sh"
   "${SCRIPT_DIR}/release.test.sh"
+  "${SCRIPT_DIR}/scan-skill.test.sh"
 )
 
 TOTAL_PASS=0

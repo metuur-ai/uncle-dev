@@ -1,5 +1,5 @@
 ---
-description: "Wire uncle-dev into this project — plugin check, scaffolding, config, hooks"
+description: "Wire uncle-dev into this project — plugin check, scaffolding, config, hooks, settings audit"
 ---
 
 Load and execute the `uncle-dev-setup-local` skill located at `skills/uncle-dev-setup-local/SKILL.md`.
@@ -10,6 +10,7 @@ Load and execute the `uncle-dev-setup-local` skill located at `skills/uncle-dev-
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | _(none)_ | First-time setup — scaffolds directories, writes config, injects CLAUDE.md block. Skips preference questions if `.agents/uncle-dev-setup.yaml` already exists.                  |
 | `update` | Reconfigure — re-asks preference questions (including level/sdd/tdd/execution_profile/annotations/graphify) and overwrites existing preferences. Tool detection always re-runs. |
+| `permissions` | Settings audit only — skip the setup script and run Step 7 of the skill: detect the stack and propose a read-only `permissions.allow` list for `.claude/settings.json`.      |
 
 ## Execution
 
@@ -52,3 +53,5 @@ jq '.plugins | keys[]' ~/.claude/plugins/installed_plugins.json 2>/dev/null | gr
 ```
 
 If the key is not present: run `bash <AGENT_SKILLS_ROOT>/scripts/install-claude.sh`, then restart Claude Code.
+
+6. Claude Code only: run Step 7 of the skill (settings audit). Read `skills/uncle-dev-setup-local/references/settings-audit.md`, present the proposed `permissions.allow` additions, and write them only after the user approves. With the `permissions` argument, skip steps 1–5 and run only this step.

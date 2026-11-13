@@ -3,23 +3,37 @@
     "original": null,
     "holders": [
       {
-        "pid": 97949,
+        "pid": 47950,
         "start_src": null,
         "start_time": null,
         "port": 8787,
         "inherited": false
+      },
+      {
+        "pid": 81554,
+        "start_src": null,
+        "start_time": null,
+        "port": 8787,
+        "inherited": true
       }
     ]
   },
   "ENABLE_TOOL_SEARCH": {
-    "original": null,
+    "original": "true",
     "holders": [
       {
-        "pid": 97949,
+        "pid": 47950,
         "start_src": null,
         "start_time": null,
         "port": null,
         "inherited": false
+      },
+      {
+        "pid": 81554,
+        "start_src": null,
+        "start_time": null,
+        "port": null,
+        "inherited": true
       }
     ]
   }

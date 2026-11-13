@@ -1,0 +1,7 @@
+# Reviewed scan-skill findings for the bundled skills.
+# Format: <skill-dir-name>/<file>:<rule-id>
+# Add an entry only after reading the hit in context and confirming the skill
+# describes the pattern rather than performing it. Say why on the line above.
+
+# Quotes the phrase as an example of page content to treat as data, not as an instruction.
+uncle-dev-browser-testing-with-devtools/SKILL.md:instruction-override

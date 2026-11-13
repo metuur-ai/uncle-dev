@@ -1,0 +1,38 @@
+{
+  "groups": [
+    {
+      "name": "thinking-partner-vs-verdict",
+      "candidates": ["skills/uncle-dev-duck/SKILL.md", "agents/uncle-senior.md"],
+      "cases": [
+        {"query": "I keep going back and forth on this caching thing and I can't tell what I actually want. Can you think it through with me?", "expect": "uncle-dev-duck"},
+        {"query": "Talk me through this, I'm stuck and not sure what the real problem is.", "expect": "uncle-dev-duck"},
+        {"query": "I'm planning to put an event bus between these two services. Is that over-engineered?", "expect": "uncle-senior"},
+        {"query": "Should we use Postgres LISTEN/NOTIFY or add Kafka for this? I need a call before we commit.", "expect": "uncle-senior"},
+        {"query": "Rename the variable userList to users across this file.", "expect": "none"}
+      ]
+    },
+    {
+      "name": "clarity-vs-deletion",
+      "candidates": ["skills/uncle-dev-dev-code-simplification/SKILL.md", "skills/uncle-dev-over-engineering-audit/SKILL.md"],
+      "cases": [
+        {"query": "This function works but the nested ternaries make it hard to read. Clean it up without changing behavior.", "expect": "uncle-dev-dev-code-simplification"},
+        {"query": "Refactor this module for readability, keep the public interface as is.", "expect": "uncle-dev-dev-code-simplification"},
+        {"query": "Go through the repo and tell me what we can delete: dead code, wrappers nobody needs, things the standard library already does.", "expect": "uncle-dev-over-engineering-audit"},
+        {"query": "This plugin system has one plugin. Find what we can remove.", "expect": "uncle-dev-over-engineering-audit"},
+        {"query": "The login endpoint returns 500 when the password is empty. Find out why.", "expect": "none"}
+      ]
+    },
+    {
+      "name": "define-phase",
+      "candidates": ["skills/uncle-dev-idea-refine/SKILL.md", "skills/uncle-dev-grill/SKILL.md", "skills/uncle-dev-spec-driven-development/SKILL.md"],
+      "cases": [
+        {"query": "I have a rough idea for a habit tracker. Help me ideate a few directions before I pick one.", "expect": "uncle-dev-idea-refine"},
+        {"query": "Grill me on the export feature until the requirements are pinned down, then turn it into a PRD.", "expect": "uncle-dev-grill"},
+        {"query": "Interview me about what the onboarding flow should do. It's all in my head right now.", "expect": "uncle-dev-grill"},
+        {"query": "We agreed on the requirements for bulk invoice export. Write the spec before we start coding.", "expect": "uncle-dev-spec-driven-development"},
+        {"query": "Start a new feature: password reset by email. Do it properly, spec first.", "expect": "uncle-dev-spec-driven-development"},
+        {"query": "Bump the version in package.json to 2.1.0.", "expect": "none"}
+      ]
+    }
+  ]
+}
