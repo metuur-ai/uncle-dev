@@ -27,8 +27,11 @@ Route by the judgment the task actually requires, not by the importance of the s
 | Reproduction tests, scoped test authoring from a written spec | `sonnet` | Bounded by an existing description of the behavior |
 | Open-ended questions ("why is it structured this way", "what are the tradeoffs") | inherit | Not retrieval — leave on the session model |
 | Any synthesis that feeds a decision, spec, or design | inherit | This is the analysis; do not delegate it |
+| Adversarial review of a finished diff | `uncle-dev-ag-critic` (pinned `fable`) | A different model has different blind spots than the author |
 
 Pass the tier via the `model` parameter when spawning. Named agents that pin `model:` in their own frontmatter need no override — do not fight their pin from the call site.
+
+The `model` parameter takes an alias (`haiku`, `sonnet`, `opus`, `fable`), not `inherit`. An inline spawn with no `model` parameter runs on the user's `CLAUDE_CODE_SUBAGENT_MODEL` when that is set, which may be `haiku`. So "inherit" work never goes to an unparameterized inline spawn: keep it in the orchestrator, or hand it to a named agent whose frontmatter says `model: inherit`. Every plugin agent states its `model:` explicitly for the same reason.
 
 ## The four accuracy controls
 

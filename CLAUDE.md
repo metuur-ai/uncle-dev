@@ -6,7 +6,7 @@ This is the agent-skills project — a collection of production-grade engineerin
 
 ```
 skills/       → Core skills (SKILL.md per directory, with colocated reference files)
-agents/       → Reusable agent personas (uncle-dev-ag-code-reviewer, uncle-dev-ag-test-engineer, uncle-dev-ag-security-auditor)
+agents/       → Reusable agent personas (uncle-dev-ag-code-reviewer, uncle-dev-ag-critic, uncle-dev-ag-test-engineer, uncle-dev-ag-security-auditor)
 hooks/        → Session lifecycle hooks
 <!-- BEGIN GENERATED: commands -->
 commands/ → Slash commands (31 total): /uncle-dev-acknowledge, /uncle-dev-big-idea, /uncle-dev-brownfield, /uncle-dev-build, /uncle-dev-changelog, /uncle-dev-code-simplify, /uncle-dev-custom-me, /uncle-dev-debt, /uncle-dev-design-docs, /uncle-dev-feature-map, /uncle-dev-knowledge-capture, /uncle-dev-knowledge-maintenance, /uncle-dev-mode, /uncle-dev-next-task, /uncle-dev-openspec-sync, /uncle-dev-overkill-detector, /uncle-dev-plan, /uncle-dev-pre-mortem, /uncle-dev-pro, /uncle-dev-proactive-memory, /uncle-dev-research, /uncle-dev-review, /uncle-dev-setup, /uncle-dev-ship, /uncle-dev-spec, /uncle-dev-spec-annotations, /uncle-dev-spec-graph, /uncle-dev-spec-scan, /uncle-dev-test, /uncle-dev-wrap, /uncle-senior

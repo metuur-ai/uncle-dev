@@ -60,6 +60,7 @@
       ],
       "agents": [
         "uncle-dev-ag-code-reviewer",
+        "uncle-dev-ag-critic",
         "uncle-dev-ag-graph-analyst",
         "uncle-dev-ag-repo-research-analyst",
         "uncle-dev-ag-review-synthesizer",

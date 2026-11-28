@@ -6,7 +6,7 @@
 # skills/ — full skill library (engineering skills + OpenSpec lifecycle + docs skills)
 ASSET_SKILLS_ROOT="skills"
 
-# agents/ (9 .md) — reusable agent personas
+# agents/ (10 .md) — reusable agent personas
 ASSET_AGENTS="agents"
 
 # commands/ — slash commands

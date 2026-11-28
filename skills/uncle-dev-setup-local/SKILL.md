@@ -347,6 +347,16 @@ Full hook set (reference only, not project settings to install). This block must
           }
         ]
       }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/critic-verdict.sh\""
+          }
+        ]
+      }
     ]
   }
 }
@@ -365,6 +375,7 @@ Runtime toggles — the corresponding scripts return without work when their tog
 | `test-resource-guard.sh` | `hooks.test_resource_guard` |
 | `wrap-nudge.sh` | `hooks.wrap_nudge` |
 | `check-agents-md.sh`, `uncle-dev-mode.sh`, `permission-notify.sh`, `gate-notify.sh` | none — registered by the plugin |
+| `critic-verdict.sh` | none — records only; `pre-commit-guard.sh` acts on it in the strict profile |
 
 Do not filter or rewrite the shared plugin manifest for one project; the scripts read project toggles at runtime.
 
@@ -524,7 +535,7 @@ Skip this step when Claude Code is not a detected tool. It also runs on its own 
 2. Detect frameworks and services from the dependency manifests.
 3. Read the existing `.claude/settings.json`, `.claude/settings.local.json`, and `.mcp.json`.
 4. Build the proposed `permissions.allow` list: read-only baseline, commands for detected tools only, uncle-dev skills, documentation domains.
-5. Suggest MCP servers for detected services (never a GitHub one; uncle-dev uses `gh`).
+5. Suggest MCP servers for detected services (never a GitHub one; uncle-dev uses `gh`). Then (5b) check subagent model settings: warn on `CLAUDE_CODE_SUBAGENT_MODEL=haiku`, `..._FORCE=1`, or an advisor ranked below the main model.
 6. Present the proposal, ask which groups to apply and to which file, merge after approval, validate the JSON.
 
 This step proposes; the user decides. Never write a permission the user has not approved, never replace existing entries, and never touch the `hooks` key. If the user declines, record "settings audit: declined" in the summary and move on.

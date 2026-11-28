@@ -251,7 +251,7 @@ Flag any issues as Critical, Important, or Suggestion.
 
 ## Parallel Orchestration Mode
 
-For significant changes, run three specialized subagents in parallel then synthesize. Use this when the change is large (>300 lines), touches security-sensitive paths, or requires architectural judgment beyond a quick check.
+For significant changes, run four specialized subagents in parallel (three review lenses plus the critic) then synthesize. Use this when the change is large (>300 lines), touches security-sensitive paths, or requires architectural judgment beyond a quick check.
 
 ```
          ┌──────────────────────┐
@@ -266,9 +266,14 @@ For significant changes, run three specialized subagents in parallel then synthe
          └──────────────────────┘  │
                                    │
          ┌──────────────────────┐  │
-         │ uncle-dev-ag-        │ ─┘
-         │ code-reviewer        │
-         │ (change-impact lens) │
+         │ uncle-dev-ag-        │ ─┤
+         │ code-reviewer        │  │
+         │ (change-impact lens) │  │
+         └──────────────────────┘  │
+                                   │
+         ┌──────────────────────┐  │
+         │ uncle-dev-ag-critic  │ ─┘
+         │ (adversarial, fable) │
          └──────────────────────┘
 
          Parallel                        Sequential
@@ -290,6 +295,9 @@ For significant changes, run three specialized subagents in parallel then synthe
 | `uncle-dev-ag-code-reviewer` (architecture lens) | Pattern adherence, system fit, module boundaries | Architecture |
 | `uncle-dev-ag-code-reviewer` (change-impact lens) | Risk, backward compatibility, regressions, security implications | Security, risk |
 | `uncle-dev-ag-graph-analyst` | Structural blast radius via semantic graph | Architecture (graph-layer) — conditional |
+| `uncle-dev-ag-critic` | Adversarial: assumes the change is broken, reports how it fails | Correctness, risk — on a different model |
+
+The critic is read-only and cannot run git. Hand it the diff inline, or save it with `git diff > .devlocal/review.diff` and pass that path, plus one sentence of intent.
 
 When to spawn `uncle-dev-ag-graph-analyst`: Only when graphify is ON AND the change exceeds ~300 lines OR touches a god node identified in GRAPH_REPORT.md. Pass it: the primary changed module names and the question `"what is the structural blast radius of changes to [modules]?"`. Run it in background alongside the existing parallel agents; its findings feed the architecture reviewer.
 
@@ -316,7 +324,13 @@ Task(
   run_in_background=true
 )
 
-# Wait for all three before proceeding
+Task(
+  subagent_type="uncle-dev-critic",
+  prompt="Intent: [ONE SENTENCE]. Diff: [INLINE DIFF or path to saved diff]. Find how this change fails.",
+  run_in_background=true
+)
+
+# Wait for all four before proceeding
 # Non-plugin fallback: if subagent_type="code-reviewer" does not resolve in your
 # environment, use subagent_type="general-purpose" and paste the content of
 # agents/uncle-dev-ag-code-reviewer.md into the prompt as a persona header.
@@ -324,7 +338,7 @@ Task(
 
 ### Phase 2: Synthesis
 
-Pass all three outputs to `uncle-dev-ag-review-synthesizer`:
+Pass all four outputs to `uncle-dev-ag-review-synthesizer`:
 
 ```
 Task(
@@ -335,6 +349,7 @@ Task(
   Code quality review: [output from agent 1]
   Architecture review: [output from agent 2]
   Change impact review: [output from agent 3]
+  Critic review: [output from agent 4]
   """
 )
 ```
@@ -345,9 +360,9 @@ The synthesizer deduplicates overlapping findings, classifies each as blocking o
 
 | Mode | Signal | Agents Used |
 |---|---|---|
-| Full | `/uncle-dev-review` | All three parallel + synthesis |
+| Full | `/uncle-dev-review` | Three lenses + critic in parallel, then synthesis |
 | Quick | `/uncle-dev-review --quick` | `uncle-dev-ag-code-reviewer` only |
-| Security | `/uncle-dev-review --security` | All three + `uncle-dev-ag-security-auditor` in parallel phase |
+| Security | `/uncle-dev-review --security` | Full set + `uncle-dev-ag-security-auditor` in parallel phase |
 | PR | `/uncle-dev-review PR #NNN` | Fetch diff first, then full mode |
 
 ## Dead Code Hygiene

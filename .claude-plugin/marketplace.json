@@ -64,6 +64,7 @@
       ],
       "agents": [
         "./agents/uncle-dev-ag-code-reviewer.md",
+        "./agents/uncle-dev-ag-critic.md",
         "./agents/uncle-dev-ag-graph-analyst.md",
         "./agents/uncle-dev-ag-repo-research-analyst.md",
         "./agents/uncle-dev-ag-review-synthesizer.md",

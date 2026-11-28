@@ -35,6 +35,8 @@ All five agents run in a single message — each reads the same feature map and 
 | LLD Synthesizer | One LLD per segment from feature rows; follows `lld-template.md` if present | Fenced markdown blocks, one per `docs/llds/<segment>.md` |
 | Source Anchor + Annotation Generator | Resolves backend/frontend entry points; emits diff-ready `@spec` comments; uses graphify if available | Per-file patch list; gaps flagged as NOT FOUND |
 
+Model routing (per `uncle-dev-subagent-model-routing`): Source Anchor gets `model: haiku` (bounded retrieval with a `path:line` output). The other four get `model: sonnet` (each fills a fixed template). Step 2 reconciliation stays in the orchestrator.
+
 ### Step 2: Reconcile in cascade order
 
 After all five return:

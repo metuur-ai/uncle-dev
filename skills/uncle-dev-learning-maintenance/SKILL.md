@@ -147,10 +147,12 @@ When evidence is sufficient to write a trustworthy successor (you understand bot
 learning recommended AND what the current approach is):
 
 1. Read `solution-schema.yaml` and `discoverability-check.md` from `skills/uncle-dev-learning-capture/`
-2. Spawn a replacement subagent. Pass: old learning content, investigation evidence summary, target
-   path, category, and the schema + template contents. The subagent writes the new learning following
-   the uncle-dev-learning-capture Resolution Templates.
-3. After the subagent completes, orchestrator deletes the old file.
+2. Spawn a replacement subagent with `model: sonnet`. Pass: old learning content, investigation
+   evidence summary, target path, category, and the schema + template contents. The subagent drafts
+   the new learning following the uncle-dev-learning-capture Resolution Templates and returns it as
+   text — it does not write files (write-safety rule in `uncle-dev-subagent-model-routing`).
+3. The orchestrator reviews the draft against the evidence, writes it to the target path, then
+   deletes the old file.
 
 When evidence is insufficient (the subsystem was replaced, or the architecture is too complex to
 understand from a file scan):
@@ -177,7 +179,8 @@ Handle directly (no subagent needed — docs are already read):
 | Parallel subagents | 3+ truly independent artifacts with low overlap |
 | Batched subagents | Broad sweeps — narrow scope first, then investigate in batches |
 
-Investigation subagents are read-only — they must not edit files. Each returns: file path, evidence,
+Investigation subagents are read-only — they must not edit files. Spawn them with `model: sonnet`
+(rule-driven classification against the action table). Each returns: file path, evidence,
 recommended action, confidence, open questions.
 
 Include this instruction in every subagent prompt:

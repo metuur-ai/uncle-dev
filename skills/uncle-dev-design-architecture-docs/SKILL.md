@@ -187,7 +187,7 @@ Never silently spread one behavior across two segment prefixes — that corrupts
 Authors read their own documents with the missing context filled in from memory. Before an HLD or LLD is presented for sign-off, test it on a reader who has only the document.
 
 1. Write 5 to 10 questions the document must answer: what a segment owns, where a behavior lives, which constraint blocks an obvious alternative, what is out of scope.
-2. Spawn a subagent with the document text and the questions, and no other context. Ask for each answer, plus what was ambiguous and what knowledge the document assumed.
+2. Spawn a subagent with `model: sonnet`, the document text and the questions, and no other context. Ask for each answer, plus what was ambiguous and what knowledge the document assumed.
 3. Compare the answers with what you meant. Every wrong answer, every "the document does not say", and every assumed term is a gap.
 4. Fix the gaps in the document and rerun with a fresh subagent. Stop when the answers are right and no new gaps appear.
 

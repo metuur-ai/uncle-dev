@@ -131,6 +131,31 @@ MCP servers go in `.mcp.json`, not `settings.json`. Suggest one only for a servi
 
 Do not suggest a GitHub MCP server. uncle-dev drives GitHub through the `gh` CLI, which the baseline above already covers.
 
+## Phase 5b — Subagent model check
+
+Every uncle-dev agent states its `model:` in frontmatter, and the skills pass a `model` alias at their inline spawns (`uncle-dev-subagent-model-routing`). A user's environment can still override that. Read the model keys at every settings level, read-only:
+
+```bash
+for f in ~/.claude/settings.json .claude/settings.json .claude/settings.local.json; do
+  [ -f "$f" ] && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); e=d.get("env",{}); print(sys.argv[1], {k:d[k] for k in ("model","advisorModel") if k in d}, {k:v for k,v in e.items() if k.startswith("CLAUDE_CODE_SUBAGENT_MODEL")})' "$f"
+done
+```
+
+Warn, with the reason, when you find:
+
+| Finding | Why it matters |
+|---|---|
+| `CLAUDE_CODE_SUBAGENT_MODEL=haiku` | Any spawn that names no model runs on Haiku, including third-party agents and any spawn a skill missed. It is also where `uncle-dev-ag-critic` (pinned `fable`) lands when Fable is not available to the user, with no warning in non-interactive runs |
+| `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` | Overrides every agent's `model:` and every spawn's `model` parameter, so reviewers and the critic all run on one model |
+| `advisorModel` ranked below `model` | Claude Code does not attach the advisor. A Fable main model accepts only a Fable advisor; an Opus main model accepts Fable or Opus |
+
+Offer, as optional and separately approvable:
+
+- `env.CLAUDE_CODE_SUBAGENT_MODEL = "sonnet"` as a safety net for unparameterized spawns. Propose it only when the variable is unset or `haiku`.
+- `"model": "opusplan"` (Opus in plan mode, Sonnet when executing). Mention it as a personal choice; propose it only if the user asks for cost-tiered sessions.
+
+Model settings default to `.claude/settings.local.json`: model access and budget are personal. Never write `~/.claude/settings.json` — tell the user the exact line to change there instead.
+
 ## Phase 6 — Present, approve, apply
 
 Present in this order:
@@ -152,11 +177,14 @@ Present in this order:
 
 ## MCP suggestions
 <service → where its config is documented, or "none">
+
+## Subagent models
+<Phase 5b warnings and offers, or "no issues">
 ```
 
-Then ask two things: which groups to apply, and whether they go in `.claude/settings.json` (committed, shared with the team) or `.claude/settings.local.json` (personal, gitignored).
+Then ask two things: which groups to apply, and whether they go in `.claude/settings.json` (committed, shared with the team) or `.claude/settings.local.json` (personal, gitignored). Subagent model entries default to `settings.local.json`. Before writing `settings.local.json`, confirm git ignores it (`git check-ignore -q .claude/settings.local.json`); if it does not, offer to add it to `.gitignore` first.
 
-After approval, merge the approved entries into the existing `permissions.allow` array, skipping duplicates, and validate:
+After approval, merge the approved entries into the existing `permissions.allow` array, skipping duplicates, and merge approved model entries into the existing `env` object without removing other keys. Validate:
 
 ```bash
 python3 -m json.tool .claude/settings.json >/dev/null && echo "valid JSON"

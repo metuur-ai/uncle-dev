@@ -37,6 +37,8 @@ Frontend agent — scans pages, views, navigation, and feature-gated components.
 Each agent prompt must include:
 > "Extract product features and business logic — not code explanations. Name each feature as a product manager would. For each feature include: feature name (user-facing), what the user can do, entry point (route path or handler), and any visible business rules or constraints."
 
+Spawn both with `model: sonnet` — the catalog format bounds the output (`uncle-dev-subagent-model-routing`). Step 4 cross-referencing stays in the orchestrator.
+
 ### Step 3: Extract Feature Signals
 
 Backend signals:

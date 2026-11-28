@@ -21,6 +21,7 @@ TESTS=(
   "${SCRIPT_DIR}/installer-safety.test.sh"
   "${SCRIPT_DIR}/hook-contract.test.sh"
   "${SCRIPT_DIR}/hook-block-drift.test.sh"
+  "${SCRIPT_DIR}/critic-gate.test.sh"
   "${SCRIPT_DIR}/skill-loader.test.sh"
   "${SCRIPT_DIR}/setup-noninteractive.test.sh"
   "${SCRIPT_DIR}/bump-version.test.sh"

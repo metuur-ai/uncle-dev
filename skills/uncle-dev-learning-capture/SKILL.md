@@ -109,7 +109,7 @@ Full mode — dispatch in parallel (background):
 Then dispatch in foreground (after background agents launch, only if user opted in):
 
 #### Session Historian
-Dispatched as `compound-engineering:research:session-historian` on mid-tier model.
+Dispatched as `compound-engineering:research:session-historian` with `model: sonnet`.
 Searches prior sessions in `~/.claude/projects/`, `~/.codex/sessions/`, `~/.cursor/projects/`.
 
 Include in the dispatch prompt:
@@ -122,6 +122,8 @@ Lightweight mode: The orchestrator performs all research in a single sequential 
 subagents). Reads `solution-schema.yaml`, classifies the problem using the Category Mapping table,
 extracts solution from conversation history. Incorporates any relevant auto memory as supplementary
 context. Does not search `.uncle-dev/learns/` for duplicates.
+
+Model routing (per `uncle-dev-subagent-model-routing`): pass `model: haiku` to the Related Docs Finder (keyword sweep of a known directory) and `model: sonnet` to the Context Analyzer and Solution Extractor (schema-bound output). Step 3 assembly stays in the orchestrator.
 
 ### Step 3: Assembly
 

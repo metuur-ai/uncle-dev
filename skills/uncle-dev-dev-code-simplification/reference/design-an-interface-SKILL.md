@@ -25,6 +25,8 @@ Ask: "What does this module need to do? Who will use it?"
 
 Spawn 3+ sub-agents simultaneously using Task tool. Each must produce a **radically different** approach.
 
+Design is judgment, so each spawn must run on the session model. The `model` parameter cannot take `inherit`, and with no parameter the spawn takes the user's `CLAUDE_CODE_SUBAGENT_MODEL`. Pass the alias of your own session model instead (for example `model: opus` when the session runs Opus). See `uncle-dev-subagent-model-routing`.
+
 ```
 Prompt template for each sub-agent:
 

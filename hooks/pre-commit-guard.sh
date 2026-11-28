@@ -69,6 +69,32 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   fi
 fi
 
+# --- Critic gate (strict profile only) ---
+# critic-verdict.sh (SubagentStop) records the critic's verdict for the exact
+# uncommitted state it reviewed. Commit only that state, and only if it passed.
+if [ "$EXEC_PROFILE" = "strict" ] && git rev-parse --is-inside-work-tree >/dev/null 2>&1 \
+   && [ -n "$(git status --porcelain 2>/dev/null)" ]; then
+  # shellcheck source=lib/worktree-hash.sh
+  source "${BASH_SOURCE%/*}/lib/worktree-hash.sh"
+  MARKER=$(worktree_marker)
+  CRITIC_FIX="Spawn uncle-dev-ag-critic on the current diff, or switch with /uncle-dev-mode balanced."
+  if [ ! -f "$MARKER" ]; then
+    ISSUES="${ISSUES}\n- No critic verdict for these changes (strict profile). ${CRITIC_FIX}"
+  else
+    MARK_HASH=$(sed -n 's/^worktree=//p' "$MARKER")
+    MARK_VERDICT=$(sed -n 's/^verdict=//p' "$MARKER")
+    if [ "$MARK_HASH" != "$(worktree_hash)" ]; then
+      ISSUES="${ISSUES}\n- The changes differ from what the critic last reviewed. ${CRITIC_FIX}"
+    elif [ "$MARK_VERDICT" = "blocking" ]; then
+      ISSUES="${ISSUES}\n- The critic reported blocking issues for these changes. Fix them and re-run the critic."
+    elif [ "$MARK_VERDICT" = "no-diff" ]; then
+      ISSUES="${ISSUES}\n- The critic did not receive a diff. ${CRITIC_FIX}"
+    elif [ "$MARK_VERDICT" != "pass" ]; then
+      ISSUES="${ISSUES}\n- The critic's report could not be read, so its verdict is unknown. ${CRITIC_FIX}"
+    fi
+  fi
+fi
+
 if [ -n "$ISSUES" ]; then
   if [ "$EXEC_PROFILE" = "strict" ] || [ "$EXEC_PROFILE" = "balanced" ]; then
     hook_block "pre-commit-guard: review before committing:${ISSUES}
