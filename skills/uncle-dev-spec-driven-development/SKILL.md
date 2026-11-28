@@ -30,6 +30,18 @@ _mode=$(bash "$_scripts/uncle-dev-detect-mode.sh")
 
 If you could not run Phase 0, treat the mode as `lid-ears`.
 
+### Unattended Runs (No User Available)
+
+Applies in both modes when nobody can answer: a headless run, a Ralph loop, a scheduled agent, or an explicit "don't ask me, just proceed." Elicitation questions have no one to answer them, so record the answers you chose instead of asking:
+
+1. Search existing specs and docs first. Extend a spec that covers the behavior; never write a duplicate.
+2. Add an Assumptions section to the spec (the LLD in lid-ears mode, `design.md` in OpenSpec mode). For each open question, write the choice you made and why.
+3. Pick the option that is reversible and preserves existing behavior. When two options cost the same, take the one that handles more edge cases.
+4. State acceptance criteria as observable behavior, not implementation.
+5. After implementation, update the spec to match what was actually built, and list every assumption in the change summary's DECISIONS list (see `uncle-dev-git-workflow-and-versioning`).
+
+The confirmation gate still holds. Unattended mode replaces questions, not approval: continue past the gate only if the invoking prompt pre-authorized proceeding without confirmation. Otherwise, save the drafts marked `Status: UNCONFIRMED`, report the assumptions, and stop at the gate.
+
 ---
 
 <!-- UNCLE_DEV:BRANCH:lid-ears:START -->
@@ -147,6 +159,8 @@ Invoke `/uncle-dev-pre-mortem` — pass the HLD goals + success criteria, LLD ar
 
 Present the Top 5 Risks and mitigations from the pre-mortem output alongside the three spec documents at Step 5. The user may revise specs in response before confirming YES.
 
+Also run the Reader Test from `uncle-dev-design-architecture-docs` on the HLD and LLD, and fix the gaps it finds before Step 5.
+
 ### Step 5 — HARD GATE
 
 Present all three documents and the pre-mortem Top 5 Risks. Ask exactly this — nothing more:
@@ -183,7 +197,9 @@ Do NOT open openspec-workflow.md or run any openspec command.
 - [ ] `docs/lld/<slug>.md` written with architecture, constraints, key decisions, out of scope
 - [ ] `docs/ears/<slug>.md` written with EARS table per unit of work
 - [ ] `/uncle-dev-pre-mortem` run against HLD + LLD + EARS; Top 5 Risks presented at Step 5
-- [ ] User has explicitly confirmed specs and risk profile before anything downstream was touched
+- [ ] HLD and LLD passed the Reader Test (`uncle-dev-design-architecture-docs`) before Step 5
+- [ ] User has explicitly confirmed specs and risk profile before anything downstream was touched (unattended runs: pre-authorized, or stopped with drafts marked `UNCONFIRMED`)
+- [ ] Unattended runs: every open question resolved in an Assumptions section with a reversible choice
 - [ ] After YES, `/uncle-dev-plan` was invoked in the same turn (do not leave the user at a "run X next" pointer)
 <!-- UNCLE_DEV:BRANCH:lid-ears:END -->
 

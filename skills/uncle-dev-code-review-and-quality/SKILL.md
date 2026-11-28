@@ -63,7 +63,7 @@ graphify query "concepts similar to <new-abstraction-name>"
 
 ### 4. Security
 
-For detailed security guidance, see `security-and-hardening`. Does the change introduce vulnerabilities?
+For detailed security guidance, see `security-and-hardening`; apply its "Reporting Findings: Confidence Before Severity" rules before reporting any security finding. Does the change introduce vulnerabilities?
 
 - Is user input validated and sanitized?
 - Are secrets kept out of code, logs, and version control?
@@ -119,6 +119,8 @@ First line: Short, imperative, standalone. "Delete the FizzBuzz RPC" not "Deleti
 Body: What is changing and why. Include context, decisions, and reasoning not visible in the code itself. Link to bug numbers, benchmark results, or design docs where relevant. Acknowledge approach shortcomings when they exist.
 
 Anti-patterns: "Fix bug," "Fix build," "Add patch," "Moving code from A to B," "Phase 1," "Add convenience functions."
+
+For pull request titles and bodies, see `references/pr-description.md` in `git-workflow-and-versioning`.
 
 ## Review Process
 
@@ -249,7 +251,7 @@ Flag any issues as Critical, Important, or Suggestion.
 
 ## Parallel Orchestration Mode
 
-For significant changes, run three specialized subagents in parallel then synthesize. Use this when the change is large (>300 lines), touches security-sensitive paths, or requires architectural judgment beyond a quick check.
+For significant changes, run four specialized subagents in parallel (three review lenses plus the critic) then synthesize. Use this when the change is large (>300 lines), touches security-sensitive paths, or requires architectural judgment beyond a quick check.
 
 ```
          ┌──────────────────────┐
@@ -264,9 +266,14 @@ For significant changes, run three specialized subagents in parallel then synthe
          └──────────────────────┘  │
                                    │
          ┌──────────────────────┐  │
-         │ uncle-dev-ag-        │ ─┘
-         │ code-reviewer        │
-         │ (change-impact lens) │
+         │ uncle-dev-ag-        │ ─┤
+         │ code-reviewer        │  │
+         │ (change-impact lens) │  │
+         └──────────────────────┘  │
+                                   │
+         ┌──────────────────────┐  │
+         │ uncle-dev-ag-critic  │ ─┘
+         │ (adversarial, fable) │
          └──────────────────────┘
 
          Parallel                        Sequential
@@ -288,6 +295,9 @@ For significant changes, run three specialized subagents in parallel then synthe
 | `uncle-dev-ag-code-reviewer` (architecture lens) | Pattern adherence, system fit, module boundaries | Architecture |
 | `uncle-dev-ag-code-reviewer` (change-impact lens) | Risk, backward compatibility, regressions, security implications | Security, risk |
 | `uncle-dev-ag-graph-analyst` | Structural blast radius via semantic graph | Architecture (graph-layer) — conditional |
+| `uncle-dev-ag-critic` | Adversarial: assumes the change is broken, reports how it fails | Correctness, risk — on a different model |
+
+The critic is read-only and cannot run git. Hand it the diff inline, or save it with `git diff > .devlocal/review.diff` and pass that path, plus one sentence of intent.
 
 When to spawn `uncle-dev-ag-graph-analyst`: Only when graphify is ON AND the change exceeds ~300 lines OR touches a god node identified in GRAPH_REPORT.md. Pass it: the primary changed module names and the question `"what is the structural blast radius of changes to [modules]?"`. Run it in background alongside the existing parallel agents; its findings feed the architecture reviewer.
 
@@ -314,7 +324,13 @@ Task(
   run_in_background=true
 )
 
-# Wait for all three before proceeding
+Task(
+  subagent_type="uncle-dev-critic",
+  prompt="Intent: [ONE SENTENCE]. Diff: [INLINE DIFF or path to saved diff]. Find how this change fails.",
+  run_in_background=true
+)
+
+# Wait for all four before proceeding
 # Non-plugin fallback: if subagent_type="code-reviewer" does not resolve in your
 # environment, use subagent_type="general-purpose" and paste the content of
 # agents/uncle-dev-ag-code-reviewer.md into the prompt as a persona header.
@@ -322,7 +338,7 @@ Task(
 
 ### Phase 2: Synthesis
 
-Pass all three outputs to `uncle-dev-ag-review-synthesizer`:
+Pass all four outputs to `uncle-dev-ag-review-synthesizer`:
 
 ```
 Task(
@@ -333,6 +349,7 @@ Task(
   Code quality review: [output from agent 1]
   Architecture review: [output from agent 2]
   Change impact review: [output from agent 3]
+  Critic review: [output from agent 4]
   """
 )
 ```
@@ -343,9 +360,9 @@ The synthesizer deduplicates overlapping findings, classifies each as blocking o
 
 | Mode | Signal | Agents Used |
 |---|---|---|
-| Full | `/uncle-dev-review` | All three parallel + synthesis |
+| Full | `/uncle-dev-review` | Three lenses + critic in parallel, then synthesis |
 | Quick | `/uncle-dev-review --quick` | `uncle-dev-ag-code-reviewer` only |
-| Security | `/uncle-dev-review --security` | All three + `uncle-dev-ag-security-auditor` in parallel phase |
+| Security | `/uncle-dev-review --security` | Full set + `uncle-dev-ag-security-auditor` in parallel phase |
 | PR | `/uncle-dev-review PR #NNN` | Fetch diff first, then full mode |
 
 ## Dead Code Hygiene
@@ -451,6 +468,10 @@ Rule: Prefer standard library and existing utilities over new dependencies. Ever
 - [ ] Build succeeds
 - [ ] Manual verification done (if applicable)
 
+### Coverage (fill in before the verdict)
+- Files read in full: [list every changed file]
+- Not verified: [areas you could not check, and why — or "none"]
+
 ### Verdict
 - [ ] **Approve** — Ready to merge
 - [ ] **Request changes** — Issues must be addressed
@@ -479,11 +500,12 @@ Rule: Prefer standard library and existing utilities over new dependencies. Ever
 - Large PRs that are "too big to review properly" (split them)
 - No regression tests with bug fix PRs
 - Review comments without severity labels — makes it unclear what's required vs optional
+- A verdict with no list of files read and areas not verified — the reader cannot tell a clean review from a partial one
 - Accepting "I'll fix it later" — it never happens
 
 ## `@spec` Coherence in Review
 
-If the repo uses durable EARS spec IDs (`docs/specs/`), the diff must keep the spec graph coherent. Run `/uncle-dev-spec-scan` on the diff before approving — it surfaces broken citations the hooks may have missed (e.g. when an EARS ID was deleted from `docs/specs/` after the code was annotated). See `uncle-dev-spec-annotations` for the full coherence model.
+If the repo uses durable EARS spec IDs (`docs/specs/`), the diff must keep the spec graph coherent. Run `/uncle-dev-spec-scan` on the diff before approving — it surfaces broken citations the hooks may have missed (e.g. when an EARS ID was deleted from `docs/specs/` after the code was annotated). See `uncle-dev-spec-traceability` for the full coherence model.
 
 Add to the review checklist:
 

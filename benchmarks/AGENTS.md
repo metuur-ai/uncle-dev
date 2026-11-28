@@ -20,6 +20,8 @@ review catch-rate. NOT a general-purpose eval framework; only these three tasks.
 - `fixtures/` — the planted-bug code, the buggy answer, the good answer (auditable).
 - `prompts/` — the two arm prompt templates (`no-skill.txt`, `uncle-dev.txt`).
 - `samples/` — a checked-in promptfoo JSON output for the deterministic report test.
+- `triggers/` — separate from the two-arm comparison: `cases.json` (request → skill that
+  should fire) and `build.py`, which emits a promptfoo config from the live descriptions.
 
 ## Contracts & Invariants
 - The promptfoo version is PINNED in `package.json`; the model id is PINNED in
@@ -40,7 +42,13 @@ To add a task:
 2. Add a `tests:` entry in `promptfooconfig.yaml` with `vars` + `assert`.
 3. If it needs a fixture, put the auditable artifact under `fixtures/`.
 
+To add a trigger case: add it to the group in `triggers/cases.json` and run
+`python3 triggers/build.py --check`. Every candidate needs a should-trigger case and
+every group needs one `"expect": "none"` case.
+
 ## Anti-patterns
+- Don't paste skill descriptions into `triggers/`; `build.py` reads them from frontmatter
+  so the eval tests the text that ships.
 - Never read `ANTHROPIC_API_KEY` into a committed file or log it.
 - Don't make the grader depend on a live model — keep it pure-string and testable.
 - Don't add tasks whose pass/fail can't be decided by a deterministic assertion.

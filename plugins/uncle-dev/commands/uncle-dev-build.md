@@ -36,7 +36,7 @@ Run `/uncle-dev-next-task --claim` (which is now sdd_mode-aware) to:
 - Recommend one story with a clear `why:` line
 - If the user has already named a story, pass `--story <id>` to skip recommendation
 
-If `uncle-dev-next-task` reports the ready set is empty or there is no tracked work, stop and follow its guidance — do not invent work.
+If `uncle-dev-task-selection` reports the ready set is empty or there is no tracked work, stop and follow its guidance — do not invent work.
 
 ---
 
@@ -70,6 +70,7 @@ For the chosen story:
 6. Implement the minimum code to pass the test (GREEN)
 7. Verify based on profile:
    - `strict` -> run full test suite + full build on every slice
+     and, before the commit step, spawn `uncle-dev-ag-critic` with the story diff and its acceptance criteria. Fix every `blocking` line and re-run the critic. `pre-commit-guard` enforces this: in strict it blocks a commit unless the critic's last verdict is a pass for the exact uncommitted state. If a blocking line is wrong, say so to the user and let them decide whether to switch with `/uncle-dev-mode balanced`
    - `balanced` -> run targeted tests per slice; run full suite + build when story is marked complete
    - `fast` -> run targeted tests only per slice; run full suite + build before merging/releasing
 8. If `tdd-mode: strict`, keep red-green proof for each behavior; if `tdd-mode: lite`, test complex/critical behavior and skip red-first for trivial changes
@@ -119,6 +120,7 @@ For the chosen story:
 5. Implement the minimum code to pass the test (GREEN)
 6. Verify based on profile:
    - `strict` -> full test suite + full build on every slice
+     and, before the commit step, spawn `uncle-dev-ag-critic` with the story diff and its acceptance criteria. Fix every `blocking` line and re-run the critic. `pre-commit-guard` enforces this: in strict it blocks a commit unless the critic's last verdict is a pass for the exact uncommitted state. If a blocking line is wrong, say so to the user and let them decide whether to switch with `/uncle-dev-mode balanced`
    - `balanced` -> targeted tests per slice; full suite + build when story completes
    - `fast` -> targeted tests per slice; full suite + build before merge/release
 7. Apply `tdd-mode` strictness (`strict` full prove-it, `lite` focused tests for non-trivial logic)
@@ -129,7 +131,7 @@ For the chosen story:
 9. Commit with a descriptive message
 10. Mark the story complete and move to the next one
 
-If `uncle-dev-next-task` reports `BLOCKED: pending acknowledgements`, do not proceed. Print the block message verbatim. The user must run `/uncle-dev-acknowledge ack <ids>` (or `reject` / `supersede` / hand-edit `openspec/acknowledge/<scope>.md`) and then re-invoke `/uncle-dev-build` before any code is written. This gate is **non-bypassable**.
+If `uncle-dev-task-selection` reports `BLOCKED: pending acknowledgements`, do not proceed. Print the block message verbatim. The user must run `/uncle-dev-acknowledge ack <ids>` (or `reject` / `supersede` / hand-edit `openspec/acknowledge/<scope>.md`) and then re-invoke `/uncle-dev-build` before any code is written. This gate is **non-bypassable**.
 
 If any step fails, resolve and follow the debug-error skill:
 

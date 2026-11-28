@@ -126,6 +126,15 @@ RUN_B="$(python3 "${BENCH}/report.py" "${SAMPLE}")"
   && ok "report.py is deterministic across runs" \
   || fail "report.py output differs between runs"
 
+# ── Trigger-collision cases validate offline and build a usable config ────────
+TRIGGERS="${BENCH}/triggers/build.py"
+python3 "${TRIGGERS}" --check >/dev/null 2>&1 \
+  && ok "trigger cases valid (candidates exist, each has a should-trigger and a none case)" \
+  || fail "trigger cases invalid: $(python3 "${TRIGGERS}" --check 2>&1 | head -3)"
+python3 "${TRIGGERS}" | python3 -c 'import json,sys; c=json.load(sys.stdin); assert c["tests"] and c["prompts"] and c["providers"]' 2>/dev/null \
+  && ok "trigger build emits a promptfoo config with prompts, providers, tests" \
+  || fail "trigger build did not emit a valid promptfoo config"
+
 echo ""
 echo "── Result ────────────────────────────────────────────────"
 echo "  PASS: ${PASS}  FAIL: ${FAIL}"

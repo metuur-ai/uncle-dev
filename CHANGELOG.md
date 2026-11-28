@@ -7,6 +7,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+Practices adopted from getsentry/skills (Apache-2.0), rewritten to uncle-dev's format. No new skills; each lands as a reference file or a section of an existing skill.
+
+- **`scripts/scan-skill.py`** — static security scan for a skill directory: instruction overrides, hidden characters, load-time commands, frontmatter hooks, agent-config writes, secrets, escaping symlinks, risky script commands. Wired into the validation loop of `uncle-dev-custom-skill-authoring` and into the `lint-skills` workflow, where it gates on critical findings. Reviewed false positives live in `scripts/scan-skill.baseline`.
+- **Confidence before severity** — `uncle-dev-security-and-hardening` gains a "Reporting Findings" section (trace attacker-controlled input before reporting, a do-not-flag list, list what was not verified). `uncle-dev-ag-security-auditor` and the Security axis of `uncle-dev-code-review-and-quality` point to it.
+- **Review coverage** — the review checklist in `uncle-dev-code-review-and-quality` now records files read in full and areas not verified before the verdict.
+- **`references/pr-description.md`** (under `uncle-dev-git-workflow-and-versioning`) — reviewer-facing PR titles and bodies sized to the change.
+- **`references/pr-iteration-loop.md`** (under `uncle-dev-ci-cd-and-automation`) — drive a pull request to green with `gh`: sort feedback, read CI state, fix, verify, push, with explicit exit conditions.
+- **`references/workflow-security-review.md`** (under `uncle-dev-ci-cd-and-automation`) — eight checks for GitHub Actions workflows, run whenever a workflow is created or changed.
+- **`references/security-model.md`** (under `uncle-dev-security-and-hardening`) — read and write a per-repo `SECURITY_MODEL.md` (exposure, trust boundaries, invariants, reportable finding classes).
+- **Settings audit** — `uncle-dev-setup-local` gains Step 7 (Claude Code only), backed by `references/settings-audit.md`: detect the stack, frameworks, and services, then propose a read-only `permissions.allow` list (baseline commands, detected tools only, uncle-dev skills, documentation domains) and MCP suggestions. Nothing is written without approval. `/uncle-dev-setup permissions` runs the audit on its own.
+- **Reader Test** — `uncle-dev-design-architecture-docs` tests an HLD/LLD on a context-free reader; `uncle-dev-spec-driven-development` runs it before the hard gate.
+- **`benchmarks/triggers/`** — trigger-collision eval for skill descriptions that compete for the same requests (duck vs uncle-senior, simplification vs over-engineering audit, idea-refine vs grill vs spec).
+- **`docs/originals/skill-anatomy.md`** — routing-table convention for skills with three or more references, and an optional `SPEC.md` for skills that ship scripts or hooks.
+- **`skills/AGENTS.md`** — context node for the skills tree.
+- **`uncle-dev-ag-critic`** — adversarial reviewer pinned to `fable` and limited to read-only tools. It assumes the change is broken and reports one `severity | path:line | how it fails` line per issue. It runs as the fourth lens of Full-mode `/uncle-dev-review`, and the review synthesizer merges its findings.
+- **Critic commit gate** — a new `SubagentStop` hook (`hooks/critic-verdict.sh`) records the critic's verdict against the exact uncommitted changes. In the strict profile, `pre-commit-guard` blocks a commit unless that verdict is a pass. Anything the hook cannot read counts as a failure.
+- **Subagent model check** — the `/uncle-dev-setup` settings audit warns on `CLAUDE_CODE_SUBAGENT_MODEL=haiku`, the `..._FORCE` override, and an advisor ranked below the main model. After approval, it can add a `sonnet` fallback to `settings.local.json`.
+
+### Changed
+
+- **Explicit subagent models** — every plugin agent now sets `model:`, with `inherit` for the six that had none. Every inline spawn in the skills now passes a model alias. A user's `CLAUDE_CODE_SUBAGENT_MODEL` no longer moves reviewers, synthesis, or design work to a cheaper model.
+- **Strict profile** — commits made through Claude Code with uncommitted changes now require a passing critic verdict. Use `/uncle-dev-mode balanced` to opt out for the session.
+- **Learning replacement** — in `uncle-dev-learning-maintenance`, the replacement subagent returns a draft as text and the orchestrator writes the file.
+
+## [2.0.0] - 2026-09-13
+
+### Changed
+
+**BREAKING — 12 skills renamed to remove command/skill name collisions.**
+
+A plugin command and a plugin skill sharing a name both register under the same
+`/` namespace, so each of these appeared twice in the command picker. The
+`/uncle-dev-*` command names are unchanged; only the underlying skill names moved,
+following the existing descriptive convention (`/uncle-dev-spec` →
+`uncle-dev-spec-driven-development`).
+
+| Command (unchanged) | Old skill name | New skill name |
+|---|---|---|
+| `/uncle-dev-acknowledge` | `uncle-dev-acknowledge` | `uncle-dev-decision-acknowledgment` |
+| `/uncle-dev-brownfield` | `uncle-dev-brownfield` | `uncle-dev-brownfield-reverse-engineering` |
+| `/uncle-dev-changelog` | `uncle-dev-changelog` | `uncle-dev-changelog-generation` |
+| `/uncle-dev-custom-me` | `uncle-dev-custom-me` | `uncle-dev-custom-skill-authoring` |
+| `/uncle-dev-feature-map` | `uncle-dev-feature-map` | `uncle-dev-feature-discovery` |
+| `/uncle-dev-knowledge-capture` | `uncle-dev-knowledge-capture` | `uncle-dev-learning-capture` |
+| `/uncle-dev-knowledge-maintenance` | `uncle-dev-knowledge-maintenance` | `uncle-dev-learning-maintenance` |
+| `/uncle-dev-next-task` | `uncle-dev-next-task` | `uncle-dev-task-selection` |
+| `/uncle-dev-pre-mortem` | `uncle-dev-pre-mortem` | `uncle-dev-pre-mortem-analysis` |
+| `/uncle-dev-research` | `uncle-dev-research` | `uncle-dev-codebase-research` |
+| `/uncle-dev-spec-annotations` `/uncle-dev-spec-graph` `/uncle-dev-spec-scan` | `uncle-dev-spec-annotations` | `uncle-dev-spec-traceability` |
+| `/uncle-dev-wrap` | `uncle-dev-wrap` | `uncle-dev-session-handoff` |
+
+**Migration.** `skills.overrides` and `skills.companions` in
+`.agents/uncle-dev-setup.yaml` are keyed by skill name. If you override or extend
+any skill in the table above, rename the key to the new name — an override on a
+stale key is silently ignored. Anything referring to skills only through
+`/uncle-dev-*` commands needs no change.
+
+### Fixed
+
+- `.agents/plugins/marketplace.json` listed a nonexistent `uncle-dev-setup` skill;
+  corrected to `uncle-dev-setup-local`.
+
 ## [1.6.2] - 2026-08-31
 
 ## [1.6.1] - 2026-08-30

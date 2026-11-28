@@ -123,6 +123,17 @@ When `SKILL.md` references a spillover file, it **must say *when* to load it**, 
 
 A generic "see references/ for details" is dead weight — the agent has no trigger to load on. Tie every reference to a concrete situation.
 
+When a skill has three or more reference files, list them in one routing table near the top instead of scattering pointers through the body:
+
+```markdown
+| Read when you need to... | File |
+|---|---|
+| write or refresh a pull request description | `references/pr-description.md` |
+| drive a failing pull request to green | `references/pr-iteration-loop.md` |
+```
+
+Each reference file opens with the same trigger ("Read this when...") so it makes sense when opened on its own.
+
 ## Supporting Files
 
 Create supporting files only when:
@@ -132,6 +143,18 @@ Create supporting files only when:
 - Checklists are long enough to justify separate files
 
 Keep patterns and principles inline when under 50 lines.
+
+### Optional: `SPEC.md` for skills that ship scripts or hooks
+
+A skill whose behavior lives partly in a script or a hook can carry `skills/<name>/SPEC.md`, a maintenance contract for whoever edits the skill next. It is never loaded at runtime and `SKILL.md` must not point to it. Keep it under 60 lines:
+
+- **Intent** — what the skill is for, in two sentences.
+- **Scope** — in scope, out of scope, and which skill owns the out-of-scope cases.
+- **Should trigger / should not trigger** — three example requests each.
+- **Runtime contract** — required first actions, required outputs, and hard negatives (things the skill must never do).
+- **Validation** — the command or test that proves the skill still works.
+
+Do not add `SPEC.md` to prose-only skills; the six standard sections already carry their contract.
 
 ## Writing Principles
 

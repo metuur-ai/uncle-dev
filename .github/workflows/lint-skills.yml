@@ -6,6 +6,8 @@ on:
       - "skills/**"
       - "scripts/lint-skills.sh"
       - "scripts/nori-lint.config.json"
+      - "scripts/scan-skill.py"
+      - "scripts/scan-skill.baseline"
       - ".github/workflows/lint-skills.yml"
   push:
     branches: [main]
@@ -36,3 +38,8 @@ jobs:
             tail -n 200 /tmp/nori-lint-report.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Gates on critical findings only. A reviewed false positive goes in
+      # scripts/scan-skill.baseline with a comment saying why.
+      - name: Security-scan skills (scan-skill, static)
+        run: python3 scripts/scan-skill.py --baseline scripts/scan-skill.baseline skills/*/

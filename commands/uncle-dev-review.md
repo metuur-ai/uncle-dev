@@ -52,7 +52,7 @@ Detect the review mode from the user's input and dispatch accordingly:
 - `balanced` -> quick for small/focused diffs, full for large/risky diffs
 - `strict` -> full mode by default
 
-Full mode = run three parallel agents (code quality, architecture, change impact), then synthesize with `uncle-dev-ag-review-synthesizer`. Use for significant changes (>300 lines, security-sensitive, or architectural decisions).
+Full mode = run four parallel agents (code quality, architecture, change impact, and the `uncle-dev-ag-critic` adversarial lens), then synthesize with `uncle-dev-ag-review-synthesizer`. Use for significant changes (>300 lines, security-sensitive, or architectural decisions).
 
 **`/uncle-dev-review --quick`** — Run `uncle-dev-ag-code-reviewer` only. Use for small, focused changes.
 

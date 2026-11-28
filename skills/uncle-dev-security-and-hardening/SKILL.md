@@ -1,6 +1,6 @@
 ---
 name: uncle-dev-security-and-hardening
-description: Hardens code against vulnerabilities. Use when handling user input, authentication, data storage, or external integrations. Use when building any feature that accepts untrusted data, manages user sessions, or interacts with third-party services.
+description: Hardens code against vulnerabilities. Use when handling user input, authentication, data storage, or external integrations. Use when building any feature that accepts untrusted data, manages user sessions, or interacts with third-party services. Use when adding or upgrading a dependency.
 ---
 ## Overview
 
@@ -228,6 +228,21 @@ Key questions:
 
 When you defer a fix, document the reason and set a review date.
 
+## Admitting a New Dependency
+
+Every dependency is code you run but did not review. Add one only when no existing code, standard library, platform capability, or already-installed package covers the need. Before adding, check:
+
+- [ ] The need is real for the current task, not speculative.
+- [ ] The name is exact. Compare it character by character against the official docs or repository. Look-alike names (`crossenv` for `cross-env`, `reqeusts` for `requests`, scope swaps like `@type/node` for `@types/node`) are a common supply-chain attack, and agents can hallucinate plausible package names that an attacker has registered.
+- [ ] It is maintained: recent releases, issues get answered, more than one maintainer for anything security-sensitive.
+- [ ] The license allows your use. Report it.
+- [ ] The footprint is small: size and transitive dependency count. A 3-line need does not justify 40 transitive packages.
+- [ ] No install scripts you didn't expect (`postinstall`, build hooks) for packages that shouldn't need them.
+
+Use the project's own package manager and never edit lockfiles by hand. Record the package, version, license, and reason in the change summary's DECISIONS list.
+
+Upgrades: upgrade only when the task or a fix requires it. Read the changelog for breaking changes, upgrade one package at a time, and run the checks after each. In CI, pin third-party actions to a full commit SHA (see `uncle-dev-ci-cd-and-automation`).
+
 ## Rate Limiting
 
 ```typescript
@@ -300,6 +315,26 @@ git diff --cached | grep -i "password\|secret\|api_key\|token"
 - [ ] Dependencies audited for vulnerabilities
 - [ ] Error messages don't expose internals
 ```
+## Reporting Findings: Confidence Before Severity
+
+When reviewing code for vulnerabilities (rather than writing it), a pattern match is a lead, not a finding. Report on the diff or files you were given; research the whole codebase to decide what is real. Before reporting, trace where the input comes from, look for validation or sanitization elsewhere, and check what the framework and configuration already prevent.
+
+| Confidence | Criteria | Action |
+|---|---|---|
+| High | Vulnerable pattern, and you traced attacker-controlled input to it | Report with severity |
+| Medium | Vulnerable pattern, input source not confirmed | List under "Needs verification" with what to check |
+| Low | Theoretical, best practice, defense in depth | Do not report as a finding |
+
+Do not flag:
+
+- Values the operator controls: environment variables, settings and config files, hardcoded constants. A request to `settings.API_URL` is not SSRF; a request to a URL taken from the query string is.
+- Patterns the framework already neutralizes: auto-escaped template output, ORM queries and parameterized statements. Flag the escape hatches instead: `dangerouslySetInnerHTML`, `v-html`, `|safe`, raw SQL built by string interpolation.
+- Test files, dead code, and comments, unless the review is about them.
+
+End every review by listing the files you read in full and the areas you could not verify. A review with zero findings is a valid result; do not invent issues to fill the report.
+
+If the repository has a `SECURITY_MODEL.md`, read `references/security-model.md` before assigning severity: the file states exposure, trust boundaries, and which finding classes are reportable. Read the same reference when the user asks to write one.
+
 ## See Also
 
 For detailed security checklists and pre-commit verification steps, see `./security-checklist.md`.
@@ -313,6 +348,7 @@ For detailed security checklists and pre-commit verification steps, see `./secur
 | "No one would try to exploit this" | Automated scanners will find it. Security by obscurity is not security. |
 | "The framework handles security" | Frameworks provide tools, not guarantees. You still need to use them correctly. |
 | "It's just a prototype" | Prototypes become production. Security habits from day one. |
+| "It's a popular package, I know the name" | Look-alike and hallucinated package names are how supply-chain attacks land. Verify the exact name against the official source. |
 
 ## Red Flags
 
@@ -323,12 +359,15 @@ For detailed security checklists and pre-commit verification steps, see `./secur
 - No rate limiting on authentication endpoints
 - Stack traces or internal errors exposed to users
 - Dependencies with known critical vulnerabilities
+- A new dependency added without checking its exact name, license, and maintenance
+- Several packages upgraded in one step, or a lockfile edited by hand
 
 ## Verification
 
 After implementing security-relevant code:
 
 - [ ] `npm audit` shows no critical or high vulnerabilities
+- [ ] Every new dependency passed the admission checklist and is recorded with version, license, and reason
 - [ ] No secrets in source code or git history
 - [ ] All user input validated at system boundaries
 - [ ] Authentication and authorization checked on every protected endpoint

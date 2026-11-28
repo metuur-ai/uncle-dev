@@ -12,7 +12,7 @@ Usage:
 
 The profiles:
 
-- **strict** — guards block on unknown `@spec` IDs in edits and on commit-quality issues.
+- **strict** — guards block on unknown `@spec` IDs in edits, on commit-quality issues, and on commits whose uncommitted changes lack a passing `uncle-dev-ag-critic` verdict.
 - **balanced** (the usual default) — block on commit-quality and `@spec` orphans at commit time; warn (don't block) on `@spec` edits.
 - **fast** — advisory only; nothing blocks.
 

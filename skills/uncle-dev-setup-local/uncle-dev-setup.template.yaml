@@ -10,7 +10,7 @@
 #   - Companion skills: reference them by path when prompting (/uncle-dev-build, /uncle-dev-review)
 #   - Preferences: agents read this file at the start of each session
 
-version: "1.6.2"
+version: "2.0.0"
 
 # ── Project metadata ──────────────────────────────────────────────────────────
 # Inferred from directory name on first run. Edit to match your project.
@@ -36,7 +36,7 @@ tool:
 
 # ── Skill configuration ───────────────────────────────────────────────────────
 # All uncle-dev skills are always available — there is no opt-in/opt-out list.
-# To customize a skill, see /uncle-dev-custom-me and the uncle-dev-custom-me skill.
+# To customize a skill, see /uncle-dev-custom-me and the uncle-dev-custom-skill-authoring skill.
 skills:
   # Per-skill OVERRIDES — replace an uncle-dev skill with your own SKILL.md.
   #

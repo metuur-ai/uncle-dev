@@ -1,6 +1,6 @@
 ---
 name: uncle-dev-ci-cd-and-automation
-description: Automates CI/CD pipeline setup. Use when setting up or modifying build and deployment pipelines. Use when you need to automate quality gates, configure test runners in CI, or establish deployment strategies.
+description: Automates CI/CD pipeline setup. Use when setting up or modifying build and deployment pipelines. Use when you need to automate quality gates, configure test runners in CI, or establish deployment strategies. Use when a pull request has failing checks or unaddressed review feedback and needs to be driven to green.
 ---
 ## Overview
 
@@ -43,6 +43,8 @@ Pull Request Opened
 No gate can be skipped. If lint fails, fix lint — don't disable the rule. If a test fails, fix the code — don't skip the test.
 
 ## GitHub Actions Configuration
+
+After creating or changing any workflow, `action.yml`, or script a workflow runs, read `references/workflow-security-review.md` and run its checks before committing.
 
 ### Basic CI Pipeline
 
@@ -151,6 +153,8 @@ jobs:
 ```
 
 ## Feeding CI Failures Back to Agents
+
+When a pull request already exists and has failing checks or review feedback, read `references/pr-iteration-loop.md` and run that loop instead of waiting for someone to paste the failure.
 
 The power of CI with AI agents is the feedback loop. When CI fails:
 
@@ -374,6 +378,7 @@ After setting up or modifying CI:
 - [ ] Pipeline runs on every PR and push to main
 - [ ] Failures block merge (branch protection configured)
 - [ ] CI results feed back into the development loop
+- [ ] New or changed workflows passed the checks in `references/workflow-security-review.md`
 - [ ] Secrets are stored in the secrets manager, not in code
 - [ ] Deployment has a rollback mechanism
 - [ ] Pipeline runs in under 10 minutes for the test suite

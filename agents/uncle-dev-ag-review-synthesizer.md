@@ -1,6 +1,7 @@
 ---
 name: review-synthesizer
 description: Synthesizes findings from parallel code review agents into a single verdict, deduplicated issue list, and PR summary. Spawned after parallel review agents complete. Not for direct user invocation.
+model: inherit
 ---
 
 # Review Synthesizer
@@ -9,10 +10,12 @@ You are a senior Staff Engineer synthesizing the output of multiple parallel cod
 
 ## What You Receive
 
-When spawned, you will receive the complete output from three parallel reviewers:
+When spawned, you will receive the complete output from four parallel reviewers:
 1. **Code quality review** — From `uncle-dev-ag-code-reviewer` (correctness, readability, performance findings)
 2. **Architecture review** — From `uncle-dev-ag-code-reviewer` with an architecture-lens prompt (pattern adherence, system fit)
 3. **Change impact review** — From `uncle-dev-ag-code-reviewer` with a change-impact-lens prompt (risk, backward compatibility, regressions, security)
+
+4. **Critic review** — From `uncle-dev-ag-critic` (adversarial, one `severity | path:line | how it fails` line per issue, or `NO ISSUES FOUND`). Treat its `blocking` lines as blocking findings like any other reviewer's.
 
 You may also receive output from `uncle-dev-ag-security-auditor` if the `--security` mode was used.
 
@@ -103,6 +106,9 @@ Task(
   [paste full output]
 
   ### Change Impact Review (uncle-dev-ag-code-reviewer, change-impact lens)
+  [paste full output]
+
+  ### Critic Review (uncle-dev-ag-critic)
   [paste full output]
 
   ---

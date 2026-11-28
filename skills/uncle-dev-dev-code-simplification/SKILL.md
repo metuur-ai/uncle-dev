@@ -139,7 +139,17 @@ Redundancy:
 | Over-engineered patterns | Factory-for-a-factory, strategy-with-one-strategy | Replace with the simple direct approach |
 | Redundant type assertions | Casting to a type that's already inferred | Remove the assertion |
 
-### Step 3: Apply Changes Incrementally
+### Step 3: Pin Current Behavior First (Characterization Tests)
+
+"All existing tests still pass" proves nothing if no test covers the code you are about to restructure. Before the first change:
+
+1. Check whether tests exercise the target code's current behavior — main path, edge cases, and error behavior.
+2. If they don't, write characterization tests: tests that record what the code does today, even where that looks odd. You are pinning behavior, not judging it.
+3. Run them against the unchanged code. They must pass before you refactor.
+
+These tests are the contract for the whole pass: they must still pass at the end without modification. If you spot a real bug while characterizing, record it in the report — don't fix it in the refactor.
+
+### Step 4: Apply Changes Incrementally
 
 Make one simplification at a time. Run tests after each change. Submit refactoring changes separately from feature or bug fix changes. A PR that refactors and adds a feature is two PRs — split them.
 
@@ -151,11 +161,11 @@ FOR EACH SIMPLIFICATION:
 4. If tests fail → revert and reconsider
 ```
 
-Avoid batching multiple simplifications into a single untested change. If something breaks, you need to know which simplification caused it.
+Avoid batching multiple simplifications into a single untested change. If something breaks, you need to know which simplification caused it. In particular, never rename and move code in the same step — do one, verify, then the other. Use the editor's or language server's rename when available, then confirm with a search that no stale reference remains.
 
 The Rule of 500: If a refactoring would touch more than 500 lines, invest in automation (codemods, sed scripts, AST transforms) rather than making the changes by hand. Manual edits at that scale are error-prone and exhausting to review. When the change is too large to land in one inline pass — many files, a sequence of dependent steps, or anything that needs review before execution — stop simplifying inline and load `reference/request-refactor-plan-SKILL.md` to produce a tiny-commit refactor plan (the build-phase path; see "Escalating Beyond Inline Simplification" below).
 
-### Step 4: Verify the Result
+### Step 5: Verify the Result
 
 After all simplifications, step back and evaluate the whole:
 
@@ -304,6 +314,7 @@ function UserBadge({ user }: Props) {
 | "The types make it self-documenting" | Types document structure, not intent. A well-named function explains why better than a type signature explains what. |
 | "This abstraction might be useful later" | Don't preserve speculative abstractions. If it's not used now, it's complexity without value. Remove it and re-add when needed. |
 | "The original author must have had a reason" | Maybe. Check git blame — apply Chesterton's Fence. But accumulated complexity often has no reason; it's just the residue of iteration under pressure. |
+| "The tests pass, so behavior is preserved" | Only if tests cover the code you changed. Uncovered code needs characterization tests before the refactor, or a green suite is meaningless. |
 | "I'll refactor while adding this feature" | Separate refactoring from feature work. Mixed changes are harder to review, revert, and understand in history. |
 
 ## Red Flags
@@ -313,6 +324,8 @@ function UserBadge({ user }: Props) {
 - Renaming things to match your preferences rather than project conventions
 - Removing error handling because "it makes the code cleaner"
 - Simplifying code you don't fully understand
+- Refactoring code no test exercises, without writing characterization tests first
+- A rename and a move in the same step
 - Batching many simplifications into one large, hard-to-review commit
 - Refactoring code outside the scope of the current task without being asked
 
@@ -320,6 +333,7 @@ function UserBadge({ user }: Props) {
 
 After completing a simplification pass:
 
+- [ ] The changed code was covered by tests (existing or characterization) before the first edit
 - [ ] All existing tests pass without modification
 - [ ] Build succeeds with no new warnings
 - [ ] Linter/formatter passes (no style regressions)
