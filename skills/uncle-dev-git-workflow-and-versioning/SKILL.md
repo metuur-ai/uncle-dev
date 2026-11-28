@@ -179,7 +179,17 @@ Agent starts work
     └── Feature complete → All commits form a clean history
 ```
 
-This pattern means you never lose more than one increment of work. If an agent goes off the rails, `git reset --hard HEAD` takes you back to the last successful state.
+This pattern means you never lose more than one increment of work. If an agent goes off the rails, undo only the agent's own changes: `git restore <file>` for files the agent alone touched, `git revert <sha>` for the agent's commits, or edit the agent's hunks back by hand.
+
+### Protect the User's Uncommitted Work
+
+The working tree often holds changes the user made before the session started. They are not yours to touch.
+
+- Before the first edit, run `git status` and `git diff`. Note which files already carry user changes.
+- Never stage, commit, format, revert, stash, or delete changes you did not make.
+- Stage by path, only the files of the current task — never `git add -A` or `git add .` in a tree that had pre-existing changes.
+- Never use `git reset --hard`, `git checkout -- .`, `git clean -fd`, or a force history rewrite to "get back to clean." They destroy user work that no commit can recover.
+- If your task must edit a file that already has user changes, edit around them and say so in the change summary.
 
 ## Change Summaries
 
@@ -197,9 +207,19 @@ THINGS I DIDN'T TOUCH (intentionally):
 POTENTIAL CONCERNS:
 - The Zod schema is strict — rejects extra fields. Confirm this is desired.
 - Added zod as a dependency (72KB gzipped) — already in package.json
+
+VERIFICATION:
+- npm test -- tasks            → exit 0
+- npx tsc --noEmit             → exit 0
+- npm run lint                 → not run (lint config missing in this package)
+
+DECISIONS (made without asking):
+- Rejected unknown fields with 400 rather than stripping them — safer default, reversible.
 ```
 
 This pattern catches wrong assumptions early and gives reviewers a clear map of the change. The "DIDN'T TOUCH" section is especially important — it shows you exercised scope discipline and didn't go on an unsolicited renovation.
+
+VERIFICATION is evidence, not intent. List only commands you actually ran in this session, each with its exit code. A check you did not run is written `not run` with the reason — never implied as passed. A command passes only with exit code 0. DECISIONS lists every choice you made without the user, with the reason, so the reviewer can overturn it. For a simple question, skip the format and answer directly.
 
 ## Pull Request Descriptions
 
@@ -274,6 +294,8 @@ git log --grep="validation" --oneline
 | "Branches add overhead" | Short-lived branches are free and prevent conflicting work from colliding. Long-lived branches are the problem — merge within 1-3 days. |
 | "I'll split this change later" | Large changes are harder to review, riskier to deploy, and harder to revert. Split before submitting, not after. |
 | "I don't need a .gitignore" | Until `.env` with production secrets gets committed. Set it up immediately. |
+| "`git reset --hard` is the fastest way back to clean" | It also deletes the user's uncommitted work, which no commit can bring back. Undo only your own changes. |
+| "The tests passed" (without having run them) | VERIFICATION lists commands run this session with exit codes. Unrun checks are `not run`. |
 
 ## Red Flags
 
@@ -284,6 +306,8 @@ git log --grep="validation" --oneline
 - Committing `node_modules/`, `.env`, or build artifacts
 - Long-lived branches that diverge significantly from main
 - Force-pushing to shared branches
+- `git reset --hard`, `git clean`, or `git add -A` in a tree that had user changes before the session
+- A change summary claiming checks passed with no command and exit code behind them
 
 ## Verification
 
@@ -294,4 +318,6 @@ For every commit:
 - [ ] Tests pass before committing
 - [ ] No secrets in the diff
 - [ ] No formatting-only changes mixed with behavior changes
+- [ ] Only the task's files are staged; pre-existing user changes are untouched in the working tree
+- [ ] Change summary VERIFICATION lists only commands run this session with exit codes; skipped checks say `not run`
 - [ ] `.gitignore` covers standard exclusions

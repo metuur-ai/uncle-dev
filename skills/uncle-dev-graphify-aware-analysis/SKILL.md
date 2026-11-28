@@ -108,6 +108,18 @@ Never file a bug, scope a story, or block a merge on AMBIGUOUS edges alone.
 | Graph found, node name not in graph | Run `graphify query` with a description instead of the exact name |
 | Graph found, GRAPH_REPORT.md missing | Run `graphify update .` once, then query |
 
+## Absence Claims Need Source Proof
+
+A graph can show that a relationship exists. It cannot prove that one doesn't. An empty result means "no recorded edge," not "no edge." Static extraction misses dynamic dispatch, reflection, string-keyed lookups, dependency injection, templates, and code changed since the last `graphify update`.
+
+Before you write "X is unused," "nothing calls X," "X does not exist," or "this change has no other impact":
+
+1. Confirm the graph is current for those paths. If files changed since the last build, run `graphify update .` first.
+2. Search the source directly with grep for the name, including string and config references (`"X"`, `'X'`, keys in YAML/JSON).
+3. Only then state the absence, and name the searches that back it.
+
+Even EXTRACTED edges are leads for edits: read the actual source before you change a function, interface, or schema the graph pointed you to.
+
 ## Hyperedges: When to Use Them
 
 Hyperedges are different from pairwise edges. A pairwise edge says "A calls B". A hyperedge says "A, B, C, D all participate in the checkout flow" — it captures named group membership, not a bilateral relationship.
@@ -168,6 +180,7 @@ If the count is < 5, fall back to `graphify query` and community structure from 
 - Skipping GRAPH_REPORT.md god-node check before reviewing a large change
 - Running only one query and treating it as complete coverage — triangulate with 2–3 targeted queries for important decisions
 - Forgetting to fall back to grep/Read when graph returns no signal
+- Declaring code dead or unreferenced from an empty graph result, without a source search to confirm
 
 ## When to Spawn uncle-dev-ag-graph-analyst
 

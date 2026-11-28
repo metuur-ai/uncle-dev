@@ -1,6 +1,6 @@
 ---
 name: uncle-dev-security-and-hardening
-description: Hardens code against vulnerabilities. Use when handling user input, authentication, data storage, or external integrations. Use when building any feature that accepts untrusted data, manages user sessions, or interacts with third-party services.
+description: Hardens code against vulnerabilities. Use when handling user input, authentication, data storage, or external integrations. Use when building any feature that accepts untrusted data, manages user sessions, or interacts with third-party services. Use when adding or upgrading a dependency.
 ---
 ## Overview
 
@@ -228,6 +228,21 @@ Key questions:
 
 When you defer a fix, document the reason and set a review date.
 
+## Admitting a New Dependency
+
+Every dependency is code you run but did not review. Add one only when no existing code, standard library, platform capability, or already-installed package covers the need. Before adding, check:
+
+- [ ] The need is real for the current task, not speculative.
+- [ ] The name is exact. Compare it character by character against the official docs or repository. Look-alike names (`crossenv` for `cross-env`, `reqeusts` for `requests`, scope swaps like `@type/node` for `@types/node`) are a common supply-chain attack, and agents can hallucinate plausible package names that an attacker has registered.
+- [ ] It is maintained: recent releases, issues get answered, more than one maintainer for anything security-sensitive.
+- [ ] The license allows your use. Report it.
+- [ ] The footprint is small: size and transitive dependency count. A 3-line need does not justify 40 transitive packages.
+- [ ] No install scripts you didn't expect (`postinstall`, build hooks) for packages that shouldn't need them.
+
+Use the project's own package manager and never edit lockfiles by hand. Record the package, version, license, and reason in the change summary's DECISIONS list.
+
+Upgrades: upgrade only when the task or a fix requires it. Read the changelog for breaking changes, upgrade one package at a time, and run the checks after each. In CI, pin third-party actions to a full commit SHA (see `uncle-dev-ci-cd-and-automation`).
+
 ## Rate Limiting
 
 ```typescript
@@ -333,6 +348,7 @@ For detailed security checklists and pre-commit verification steps, see `./secur
 | "No one would try to exploit this" | Automated scanners will find it. Security by obscurity is not security. |
 | "The framework handles security" | Frameworks provide tools, not guarantees. You still need to use them correctly. |
 | "It's just a prototype" | Prototypes become production. Security habits from day one. |
+| "It's a popular package, I know the name" | Look-alike and hallucinated package names are how supply-chain attacks land. Verify the exact name against the official source. |
 
 ## Red Flags
 
@@ -343,12 +359,15 @@ For detailed security checklists and pre-commit verification steps, see `./secur
 - No rate limiting on authentication endpoints
 - Stack traces or internal errors exposed to users
 - Dependencies with known critical vulnerabilities
+- A new dependency added without checking its exact name, license, and maintenance
+- Several packages upgraded in one step, or a lockfile edited by hand
 
 ## Verification
 
 After implementing security-relevant code:
 
 - [ ] `npm audit` shows no critical or high vulnerabilities
+- [ ] Every new dependency passed the admission checklist and is recorded with version, license, and reason
 - [ ] No secrets in source code or git history
 - [ ] All user input validated at system boundaries
 - [ ] Authentication and authorization checked on every protected endpoint
