@@ -87,6 +87,7 @@ Agents are specialist personas. Some you invoke directly; others are spawned by 
 | `uncle-lead`                    | Technical Lead for architecture decisions, design documents, package boundaries, and technical review. Invoke with `@uncle-lead`                                             |
 | `uncle-po`                      | Product Owner for requirements, proposals, and acceptance criteria. Invoke with `@uncle-po`                                                                                  |
 | `uncle-dev-ag-code-reviewer`    | Senior code reviewer evaluating correctness, readability, architecture, security, and performance                                                                            |
+| `uncle-dev-ag-critic`           | Adversarial reviewer on Fable. Assumes the diff is broken and reports one line per failure, worst first. It is the fourth Full-mode review lens and gates commits in strict mode |
 | `uncle-dev-ag-security-auditor` | Security engineer for vulnerability detection, threat modeling, and secure-coding recommendations                                                                            |
 | `uncle-dev-ag-test-engineer`    | QA engineer for test strategy, test writing, and coverage analysis                                                                                                           |
 

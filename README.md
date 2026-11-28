@@ -261,6 +261,7 @@ Pre-configured specialist personas for targeted reviews and decisions. All are *
 | [test-engineer](agents/uncle-dev-ag-test-engineer.md) | QA Specialist | Test strategy, coverage analysis, and the Prove-It pattern |
 | [security-auditor](agents/uncle-dev-ag-security-auditor.md) | Security Engineer | Vulnerability detection, threat modeling, OWASP assessment |
 | [review-synthesizer](agents/uncle-dev-ag-review-synthesizer.md) | Review Synthesizer | Merges parallel review findings into one verdict, deduped issue list, and PR summary |
+| [critic](agents/uncle-dev-ag-critic.md) | Adversarial Reviewer | Runs on Fable and assumes the diff is broken. Reports one line per failure, worst first. In strict mode its verdict gates commits |
 | [uncle-lead](agents/uncle-lead.md) | Technical Lead | Architecture decisions, API contracts, migration safety, rollback-aware design reviews |
 | [uncle-po](agents/uncle-po.md) | Product Owner | Requirements clarity, proposal quality, scope boundaries, Given/When/Then acceptance criteria |
 | [uncle-senior](agents/uncle-senior.md) | Senior Principal Engineer | Challenge verdict on a design not yet committed to code |

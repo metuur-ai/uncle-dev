@@ -23,6 +23,15 @@ Practices adopted from getsentry/skills (Apache-2.0), rewritten to uncle-dev's f
 - **`benchmarks/triggers/`** — trigger-collision eval for skill descriptions that compete for the same requests (duck vs uncle-senior, simplification vs over-engineering audit, idea-refine vs grill vs spec).
 - **`docs/originals/skill-anatomy.md`** — routing-table convention for skills with three or more references, and an optional `SPEC.md` for skills that ship scripts or hooks.
 - **`skills/AGENTS.md`** — context node for the skills tree.
+- **`uncle-dev-ag-critic`** — adversarial reviewer pinned to `fable` and limited to read-only tools. It assumes the change is broken and reports one `severity | path:line | how it fails` line per issue. It runs as the fourth lens of Full-mode `/uncle-dev-review`, and the review synthesizer merges its findings.
+- **Critic commit gate** — a new `SubagentStop` hook (`hooks/critic-verdict.sh`) records the critic's verdict against the exact uncommitted changes. In the strict profile, `pre-commit-guard` blocks a commit unless that verdict is a pass. Anything the hook cannot read counts as a failure.
+- **Subagent model check** — the `/uncle-dev-setup` settings audit warns on `CLAUDE_CODE_SUBAGENT_MODEL=haiku`, the `..._FORCE` override, and an advisor ranked below the main model. After approval, it can add a `sonnet` fallback to `settings.local.json`.
+
+### Changed
+
+- **Explicit subagent models** — every plugin agent now sets `model:`, with `inherit` for the six that had none. Every inline spawn in the skills now passes a model alias. A user's `CLAUDE_CODE_SUBAGENT_MODEL` no longer moves reviewers, synthesis, or design work to a cheaper model.
+- **Strict profile** — commits made through Claude Code with uncommitted changes now require a passing critic verdict. Use `/uncle-dev-mode balanced` to opt out for the session.
+- **Learning replacement** — in `uncle-dev-learning-maintenance`, the replacement subagent returns a draft as text and the orchestrator writes the file.
 
 ## [2.0.0] - 2026-09-13
 
